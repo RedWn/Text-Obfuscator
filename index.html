@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload Form</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f7fa;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-container {
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        input[type="text"], 
+        input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .response {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <h1>File Upload Form</h1>
+    
+    <div class="form-container">
+        <form id="uploadForm">
+            <div class="form-group">
+                <label for="fileInput">Select File to Upload</label>
+                <input type="file" id="fileInput" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="labelsInput">Labels</label>
+                <input type="text" id="labelsInput" placeholder="Enter labels (comma separated)">
+            </div>
+            
+            <div class="form-group">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="keepLengthCheckbox">
+                    <label for="keepLengthCheckbox">Keep original length</label>
+                </div>
+            </div>
+            
+            <button type="submit">Upload File</button>
+        </form>
+        
+        <div id="responseMessage" class="response"></div>
+    </div>
+
+    <script>
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Get form elements
+            const fileInput = document.getElementById('fileInput');
+            const labelsInput = document.getElementById('labelsInput');
+            const keepLengthCheckbox = document.getElementById('keepLengthCheckbox');
+            const responseMessage = document.getElementById('responseMessage');
+            
+            // Create FormData object
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            formData.append('labels', labelsInput.value);
+            formData.append('keep_length', keepLengthCheckbox.checked);
+            
+            try {
+                // Send the request
+                const response = await fetch('https://httpbin.org/post', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                // For demonstration purposes, we're using httpbin.org which echoes the request
+                const data = await response.json();
+                
+                // Show success message
+                responseMessage.textContent = 'File uploaded successfully!';
+                responseMessage.className = 'response success';
+                responseMessage.style.display = 'block';
+                
+                // Log the response from the server (for demonstration)
+                console.log('Server response:', data);
+                
+            } catch (error) {
+                // Show error message
+                responseMessage.textContent = 'Error uploading file: ' + error.message;
+                responseMessage.className = 'response error';
+                responseMessage.style.display = 'block';
+                
+                console.error('Error:', error);
+            }
+        });
+    </script>
+</body>
+</html>
